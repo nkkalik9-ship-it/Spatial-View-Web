@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, Orbit } from "lucide-react";
 import type { Venue } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
+import { PlaceholderArt } from "@/components/ui/PlaceholderArt";
 
 export function ListingCard({ venue, priority = false }: { venue: Venue; priority?: boolean }) {
   const price = formatPrice(venue.price_from, venue.price_to);
@@ -22,7 +23,7 @@ export function ListingCard({ venue, priority = false }: { venue: Venue; priorit
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-muted">Photo coming soon</div>
+          <PlaceholderArt schema={venue.category?.detail_schema} seed={venue.slug} caption="Photos coming soon" className="transition-transform duration-500 group-hover:scale-[1.03]" />
         )}
         <div className="absolute left-3 top-3 flex gap-2">
           {venue.featured && (

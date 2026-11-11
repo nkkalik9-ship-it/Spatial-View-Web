@@ -159,3 +159,26 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   });
   return counts;
 }
+
+/**
+ * One real photo per category and per town, taken from published listings (featured ones first).
+ * Used for the image-led tiles on the homepage; tiles without a photo fall back to designed artwork.
+ */
+export async function getCovers(): Promise<{ categories: Record<string, string>; locations: Record<string, string> }> {
+  const { data } = await createPublicClient()
+    .from("venues")
+    .select("featured_image, category:categories(slug), location:locations(slug)")
+    .not("featured_image", "is", null)
+    .order("featured", { ascending: false })
+    .order("published_at", { ascending: false })
+    .limit(200);
+  const categories: Record<string, string> = {};
+  const locations: Record<string, string> = {};
+  (data ?? []).forEach((v) => {
+    const c = v.category as unknown as { slug: string } | null;
+    const l = v.location as unknown as { slug: string } | null;
+    if (v.featured_image && c && !categories[c.slug]) categories[c.slug] = v.featured_image;
+    if (v.featured_image && l && !locations[l.slug]) locations[l.slug] = v.featured_image;
+  });
+  return { categories, locations };
+}

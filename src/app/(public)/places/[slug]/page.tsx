@@ -9,6 +9,7 @@ import { CategoryDetails } from "@/components/listing/CategoryDetails";
 import { EnquiryForm } from "@/components/listing/EnquiryForm";
 import { Gallery } from "@/components/listing/Gallery";
 import { TourLoader } from "@/components/tour/TourLoader";
+import { PlaceholderArt } from "@/components/ui/PlaceholderArt";
 import { formatCapacity, formatPrice, mapsLink, telLink, whatsappLink } from "@/lib/format";
 import { getRelatedVenues, getVenueBySlug } from "@/lib/queries/venues";
 import { getEmbedUrl, tourLabels } from "@/lib/tour";
@@ -104,9 +105,13 @@ export default async function PlacePage({ params }: Props) {
           )}
         </header>
 
-        {gallery.length > 0 && (
+        {gallery.length > 0 ? (
           <div className="mt-8">
             <Gallery images={gallery} venueName={venue.name} />
+          </div>
+        ) : (
+          <div className="mt-8 aspect-[21/9] overflow-hidden rounded-sm">
+            <PlaceholderArt schema={venue.category?.detail_schema} seed={venue.slug} caption="Photos coming soon" iconSize={56} />
           </div>
         )}
 
