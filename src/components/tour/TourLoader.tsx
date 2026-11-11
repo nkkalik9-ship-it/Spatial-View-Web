@@ -38,14 +38,14 @@ export function TourLoader({ venueName, previewImage, embedUrl, externalUrl, lab
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />
-            <button
+            {/* <button
               type="button"
               onClick={() => setActive(false)}
               aria-label="Close tour"
               className="absolute right-3 top-3 rounded-sm bg-black/60 p-2 text-white hover:bg-black/80"
             >
               <X size={18} />
-            </button>
+            </button> */}
           </>
         ) : (
           <>
