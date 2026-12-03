@@ -16,8 +16,13 @@ export function getEmbedUrl(type: TourType, url: string | null): string | null {
   const host = u.hostname.replace(/^www\./, "");
 
   if (type === "kuula") {
-    // Accept kuula.co/share/... and kuula.co/post/... and turn into the embeddable /share/ form.
+    // Accept kuula.co/share/... and kuula.co/post/... and ensure embed format
     if (host !== "kuula.co") return null;
+    // If it's a /post/ URL, convert to /share/ for cleaner embedding if needed
+    if (u.pathname.startsWith("/post/")) {
+      const id = u.pathname.replace("/post/", "");
+      return `https://kuula.co/share/${id}`;
+    }
     return u.toString();
   }
   if (type === "street_view") {

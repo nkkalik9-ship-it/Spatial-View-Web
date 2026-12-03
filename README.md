@@ -8,6 +8,7 @@ A 360° virtual tour and visual discovery directory for Zambia. Next.js (App Rou
 
 - Public site: homepage, directory (`/discover`) with database-backed filters, listing pages with click-to-load tours, category and location pages, services pages, quote form, about, contact
 - Admin (`/admin`): sign-in, dashboard, listing editor (details, category fields, facilities, photo upload and reorder, tour settings, preview, publish), enquiries and quote inbox, category/town/facility management
+- Private listings: hidden from the directory and shared only by revocable links (`/view/[token]`) with optional expiry, hidden contact details and view counts
 - SEO: metadata, Open Graph, canonical URLs, sitemap, robots, JSON-LD
 - Database: migrations with Row Level Security in `supabase/migrations`
 

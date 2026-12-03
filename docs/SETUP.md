@@ -7,7 +7,11 @@
 3. Open **SQL Editor** and run these files in order (paste each file's contents, then Run):
    1. `supabase/migrations/0001_schema.sql`
    2. `supabase/migrations/0002_rls.sql`
-   3. `supabase/seed.sql` (towns, categories, facilities, plus 3 DEMO venues for development)
+   3. `supabase/migrations/0003_private_status.sql` (run this one **on its own**, then continue)
+   4. `supabase/migrations/0004_private_shares.sql`
+   5. `supabase/seed.sql` (towns, categories, facilities, plus 3 DEMO venues for development)
+
+   Already set up before private listings existed? Just run `0003`, then `0004`. Nothing else needs to change.
 4. Open **Project Settings, API** and copy the **Project URL** and the **anon public** key.
 
 ## 2. Run it on your computer
@@ -75,9 +79,24 @@ Having a Supabase account is not enough to enter the admin area: the person must
 
 Enquiries and quote requests arrive under **Enquiries**. Mark them new, contacted or closed.
 
+## 7. Private listings (share by link)
+
+Use this when a customer wants only certain people to see their listing. A private listing never appears in the directory, search, categories, towns, the sitemap or Google.
+
+1. Open the listing, then in **step 4 (Visibility)** press **Make private**. It needs a name, category and at least one photo or a virtual tour. A town and featured photo are not required.
+2. In **step 5 (Private sharing)** press **Create link**. Optionally name who it is for (only you see this), set an expiry date, and tick **Hide contact details** if you are just showing a client their own draft.
+3. Use **Copy link** or **Send on WhatsApp**. Give each person their own link: you can **Revoke** one without affecting the others. Revoking takes effect immediately, and **Restore** switches it back on.
+4. You can see how many times each link was opened and when it was last opened. Link-preview fetches (such as WhatsApp showing a preview) are not counted.
+5. If you later press **Publish publicly**, links you already sent keep working. **Archive** or **Move to draft** switches them off.
+
+What the visitor sees: the full listing page (photos, click-to-load tour, details, directions and contact buttons) with a minimal header and no links into the rest of the site. A wrong, revoked or expired link shows "This link is no longer available".
+
+What to tell customers: it is an "anyone with the link can view" system, like an unlisted video, not a login. Photos have unguessable addresses but are still fetchable by anyone who has one, and the Kuula address is visible to a technically curious viewer, so set the tour to private or unlisted inside Kuula too if that matters.
+
 ## Security notes
 
 - Every admin page and action checks the admin session on the server, and the database enforces the same rule with Row Level Security.
 - Visitors can only read published listings. They can submit enquiries and quote requests, nothing else.
-- Photos are public once uploaded, so only upload images you are happy to publish.
+- Photos are served from a public bucket. File names are unguessable and the bucket cannot be listed by visitors (migration `0004` removes that), but anyone who has a photo's address can open it, so only upload images you are happy to share.
+- Private listings are invisible to the public API: visitors can only fetch one through a valid share token, via a database function that rejects wrong, revoked and expired tokens.
 - The enquiry and quote forms use a hidden honeypot field to stop simple bots. If spam becomes a problem, add Cloudflare Turnstile.

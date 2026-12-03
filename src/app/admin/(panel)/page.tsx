@@ -24,9 +24,10 @@ export default async function DashboardPage() {
     return c ?? 0;
   };
 
-  const [total, published, draft, archived, newEnq, newReq, { data: recentVenues }, { data: recentEnq }, { data: recentReq }] = await Promise.all([
+  const [total, published, privateCount, draft, archived, newEnq, newReq, { data: recentVenues }, { data: recentEnq }, { data: recentReq }] = await Promise.all([
     count("venues"),
     count("venues", ["publication_status", "published"]),
+    count("venues", ["publication_status", "private"]),
     count("venues", ["publication_status", "draft"]),
     count("venues", ["publication_status", "archived"]),
     count("enquiries", ["status", "new"]),
@@ -50,6 +51,7 @@ export default async function DashboardPage() {
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Stat label="Total listings" value={total} href="/admin/venues" />
         <Stat label="Published" value={published} href="/admin/venues?status=published" />
+        <Stat label="Private (link only)" value={privateCount} href="/admin/venues?status=private" />
         <Stat label="Drafts" value={draft} href="/admin/venues?status=draft" />
         <Stat label="Archived" value={archived} href="/admin/venues?status=archived" />
         <Stat label="New enquiries" value={newEnq} href="/admin/enquiries" />

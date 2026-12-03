@@ -99,7 +99,7 @@ export default async function PlacePage({ params }: Props) {
             </p>
           </div>
           {hasTour && (
-            <a href="#tour" className="rounded-sm bg-forest px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest-dark">
+            <a href="#tour" className="inline-flex items-center gap-2 rounded-xl bg-[#1DB954] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#18A34A]">
               Explore virtual tour
             </a>
           )}

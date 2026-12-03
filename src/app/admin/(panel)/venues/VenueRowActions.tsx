@@ -18,16 +18,24 @@ export function VenueRowActions({ id, slug, status, featured }: { id: string; sl
 
   return (
     <div className="flex flex-wrap justify-end gap-1.5">
-      <Link href={`/admin/venues/${id}`} className={btn}>Edit</Link>
+      <Link href={`/admin/venues/${id}${status === "private" ? "#share" : ""}`} className={btn}>
+        {status === "private" ? "Edit / share" : "Edit"}
+      </Link>
       {status === "published" && <Link href={`/places/${slug}`} target="_blank" className={btn}>View</Link>}
-      {status !== "published" ? (
+      {status !== "published" && (
         <button className={btn} disabled={pending} onClick={() => run(() => setStatus(id, "published"))}>Publish</button>
-      ) : (
-        <button className={btn} disabled={pending} onClick={() => run(() => setStatus(id, "draft"))}>Unpublish</button>
       )}
-      <button className={btn} disabled={pending} onClick={() => run(() => toggleFeatured(id, !featured))}>{featured ? "Unfeature" : "Feature"}</button>
+      {status !== "private" && (
+        <button className={btn} disabled={pending} onClick={() => run(() => setStatus(id, "private"))}>Make private</button>
+      )}
+      {(status === "published" || status === "private") && (
+        <button className={btn} disabled={pending} onClick={() => run(() => setStatus(id, "draft"))}>{status === "published" ? "Unpublish" : "To draft"}</button>
+      )}
+      {status !== "private" && (
+        <button className={btn} disabled={pending} onClick={() => run(() => toggleFeatured(id, !featured))}>{featured ? "Unfeature" : "Feature"}</button>
+      )}
       {status !== "archived" && (
-        <button className={btn} disabled={pending} onClick={() => run(() => setStatus(id, "archived"), "Archive this listing? It will be hidden from the public site.")}>Archive</button>
+        <button className={btn} disabled={pending} onClick={() => run(() => setStatus(id, "archived"), "Archive this listing? It will be hidden from the public site and its share links will stop working.")}>Archive</button>
       )}
       <button
         className={`${btn} text-red-700`}

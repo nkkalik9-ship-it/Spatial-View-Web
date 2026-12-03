@@ -51,7 +51,7 @@ export function PlaceholderArt({
         <path d="M0 300 L0 266 L90 238 L170 270 L260 240 L340 268 L400 250 L400 300 Z" fill="currentColor" opacity="0.5" />
       </svg>
       <div className="flex flex-col items-center gap-2 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30 backdrop-blur-[1px]">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30">
           <CategoryIcon schema={schema} size={iconSize * 0.62} />
         </span>
         {caption && <span className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-80">{caption}</span>}

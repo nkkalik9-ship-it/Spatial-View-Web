@@ -7,7 +7,7 @@ import { VenueRowActions } from "./VenueRowActions";
 export const metadata: Metadata = { title: "Listings" };
 export const dynamic = "force-dynamic";
 
-const statuses = ["all", "published", "draft", "archived"] as const;
+const statuses = ["all", "published", "private", "draft", "archived"] as const;
 
 export default async function VenuesPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
   const { supabase } = await requireAdmin();
@@ -26,6 +26,7 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
 
   const badge: Record<string, string> = {
     published: "bg-forest text-white",
+    private: "bg-bronze text-white",
     draft: "bg-sand text-ink",
     archived: "bg-ink/10 text-muted",
   };

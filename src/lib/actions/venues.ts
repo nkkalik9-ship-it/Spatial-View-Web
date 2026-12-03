@@ -139,11 +139,11 @@ export async function saveTour(_prev: AdminFormState, fd: FormData): Promise<Adm
 }
 
 /** Step 5: publish, unpublish or archive. Publishing checks the minimum required fields. */
-export async function setStatus(id: string, status: "draft" | "published" | "archived"): Promise<AdminFormState> {
+export async function setStatus(id: string, status: "draft" | "published" | "archived" | "private"): Promise<AdminFormState> {
   const { supabase } = await requireAdmin();
   const { data: v } = await supabase
     .from("venues")
-    .select("name, category_id, location_id, featured_image, published_at")
+    .select("name, category_id, location_id, featured_image, tour_available, published_at")
     .eq("id", id)
     .maybeSingle();
   if (!v) return { ok: false, message: "Listing not found." };
@@ -157,6 +157,15 @@ export async function setStatus(id: string, status: "draft" | "published" | "arc
     if (missing.length) return { ok: false, message: `Before publishing, add: ${missing.join(", ")}.` };
   }
 
+  // Private listings are lighter: a town and a featured photo are not required.
+  if (status === "private") {
+    const missing: string[] = [];
+    if (!v.name) missing.push("name");
+    if (!v.category_id) missing.push("category");
+    if (!v.featured_image && !v.tour_available) missing.push("at least one photo or a virtual tour");
+    if (missing.length) return { ok: false, message: `Before making this private, add: ${missing.join(", ")}.` };
+  }
+
   const { error } = await supabase
     .from("venues")
     .update({ publication_status: status, published_at: status === "published" ? v.published_at ?? new Date().toISOString() : v.published_at })
@@ -164,7 +173,11 @@ export async function setStatus(id: string, status: "draft" | "published" | "arc
   if (error) return { ok: false, message: error.message };
   refreshPublic();
   revalidatePath("/admin", "layout");
-  return { ok: true, message: status === "published" ? "Published." : status === "archived" ? "Archived." : "Moved to drafts." };
+  return { ok: true, message:
+      status === "published" ? "Published."
+      : status === "archived" ? "Archived."
+      : status === "private" ? "Made private. Create a share link in the next section."
+      : "Moved to drafts." };
 }
 
 export async function toggleFeatured(id: string, featured: boolean) {

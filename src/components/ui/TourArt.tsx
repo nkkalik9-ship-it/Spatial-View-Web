@@ -46,7 +46,7 @@ export function TourArt() {
         <ChevronRight size={20} className="-rotate-90" />
       </span>
 
-      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-sm bg-black/45 px-2.5 py-1 text-xs font-medium backdrop-blur-sm">
+      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-sm bg-[#28282B]/80 px-2.5 py-1 text-xs font-medium">
         <Orbit size={13} /> 360° · Drag to look around
       </span>
       <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-white px-3 py-1.5 text-[11px] font-semibold text-forest shadow sm:px-4 sm:py-2 sm:text-xs">

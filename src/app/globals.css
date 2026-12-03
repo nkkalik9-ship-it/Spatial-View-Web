@@ -1,19 +1,28 @@
 @import "tailwindcss";
 
-/* Theme tokens: change colours here (and the brand in src/config/site.ts). */
+/* Theme tokens: Modern Web App (60-30-10 Canvas / Structural Dark / Emerald Accent) */
 @theme inline {
-  --color-ivory: #faf7f0;
+  --color-ivory: #f8f9fa;
   --color-paper: #ffffff;
-  --color-ink: #26292b;
-  --color-muted: #6b6f72;
-  --color-forest: #24402f;
-  --color-forest-dark: #182b20;
-  --color-bronze: #b08d57;
-  --color-sand: #e8dfcc;
-  --color-line: #e3dccb;
+  --color-ink: #28282b;
+  --color-muted: #6b7280;
+  --color-forest: #1db954;
+  --color-forest-dark: #159643;
+  --color-bronze: #e80505;
+  --color-sand: #f3f4f6;
+  --color-line: #e5e7eb;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --color-brand-black: #28282b;
+  --color-brand-surface: #f8f9fa;
+  --color-brand-card: #ffffff;
+  --color-brand-border: #e5e7eb;
+  --color-brand-primary: #1db954;
+  --color-brand-primary-hover: #18a34a;
+  --color-brand-muted: #6b7280;
+
+  /* Apple-first font stack: system font on Apple devices, Inter everywhere else */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", Roboto, sans-serif;
+  --font-serif: system-ui, -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", Roboto, sans-serif;
 }
 
 html {
@@ -21,36 +30,73 @@ html {
 }
 
 body {
-  background: var(--color-ivory);
+  background: var(--color-brand-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Apple-quality font rendering */
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .font-display {
-  font-family: var(--font-serif);
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* 360° VR highlight badge gradient */
+.badge-vr-gradient {
+  background: linear-gradient(90deg, #fdd819 0%, #e80505 100%);
+  color: #ffffff;
+}
+
+/* ─── Apple-style sheet animation (slide up from bottom) ─── */
+@keyframes sheet-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes fade-scale-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
 }
 
 @keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.fade-up {
-  animation: fade-up 0.6s ease-out both;
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
+.animate-sheet-up   { animation: sheet-up 320ms cubic-bezier(0.32, 0, 0.67, 0) forwards; }
+.animate-fade-scale { animation: fade-scale-in 220ms ease-out forwards; }
+.fade-up            { animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* ─── Global focus-visible ring (Apple style: brand-green outline offset) ─── */
+:focus-visible {
+  outline: 2px solid #1db954;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ─── Hide scrollbars while keeping scroll functionality ─── */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* ─── iOS safe-area bottom padding helper ─── */
+.safe-bottom {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+/* ─── Respect prefers-reduced-motion ─── */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .fade-up {
-    animation: none;
+  html { scroll-behavior: auto; }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
