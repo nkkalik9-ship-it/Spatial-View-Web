@@ -20,6 +20,8 @@ export function parseFilters(sp: Raw): DirectoryFilters {
     category: category && slug.test(category) ? category : undefined,
     town: town && slug.test(town) ? town : undefined,
     tour: first(sp.tour) === "1",
+    saved: first(sp.saved) === "1",
+    view: first(sp.view) === "map" ? "map" : "grid",
     guests: Number.isFinite(guests) && guests > 0 ? Math.floor(guests) : undefined,
     amenities: amenityRaw.filter((a) => slug.test(a)).slice(0, 10),
     sort: sort === "recent" || sort === "alphabetical" ? sort : "featured",
@@ -35,6 +37,8 @@ export function filtersToQuery(f: DirectoryFilters, overrides: Partial<Directory
   if (m.category) p.set("category", m.category);
   if (m.town) p.set("town", m.town);
   if (m.tour) p.set("tour", "1");
+  if (m.saved) p.set("saved", "1");
+  if (m.view === "map") p.set("view", "map");
   if (m.guests) p.set("guests", String(m.guests));
   m.amenities?.forEach((a) => p.append("amenity", a));
   if (m.sort && m.sort !== "featured") p.set("sort", m.sort);

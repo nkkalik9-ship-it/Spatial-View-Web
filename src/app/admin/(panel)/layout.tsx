@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inbox, LayoutDashboard, List, LogOut, Tags } from "lucide-react";
+import { Image as ImageIcon, Inbox, LayoutDashboard, List, LogOut, Tags } from "lucide-react";
 import { site } from "@/config/site";
 import { requireAdmin } from "@/lib/auth";
 import { logout } from "@/lib/actions/auth";
@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: { default: "Admin", template: "%s | A
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/venues", label: "Listings", icon: List },
+  { href: "/admin/covers", label: "Site covers", icon: ImageIcon },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/taxonomy", label: "Categories & towns", icon: Tags },
 ];

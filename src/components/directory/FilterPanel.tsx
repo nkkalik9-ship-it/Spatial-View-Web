@@ -19,6 +19,7 @@ export function FilterPanel({
 
   return (
     <form action="/discover" method="get" className="space-y-5 rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+      {filters.view === "map" && <input type="hidden" name="view" value="map" />}
       <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
         <h2 className="text-sm font-bold text-[#28282B]">Filters</h2>
         <Link href="/discover" className="text-xs font-medium text-[#6B7280] hover:text-[#1DB954]">

@@ -2,7 +2,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import type { Amenity, Category, DirectoryFilters, Location, Venue, VenueDetail } from "@/lib/types";
 
 const CARD_SELECT = `
-  id, name, slug, short_description, address, price_from, price_to, currency,
+  id, name, slug, short_description, address, latitude, longitude, price_from, price_to, currency,
   capacity_min, capacity_max, featured_image, tour_type, tour_url, tour_preview_image,
   tour_available, featured, verified, is_demo, published_at,
   category:categories(name, slug, detail_schema),
@@ -160,25 +160,76 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   return counts;
 }
 
+export type SiteCovers = {
+  hero: string | null;
+  categories: Record<string, string>;
+  locations: Record<string, string>;
+  overrides: {
+    hero: boolean;
+    categories: Record<string, boolean>;
+    locations: Record<string, boolean>;
+  };
+};
+
+async function listCoverFolder(folder: string): Promise<Record<string, string>> {
+  const db = createPublicClient();
+  const { data } = await db.storage.from("venue-media").list(folder, {
+    limit: 200,
+    sortBy: { column: "created_at", order: "desc" },
+  });
+  const map: Record<string, string> = {};
+  for (const file of data ?? []) {
+    const sep = file.name.indexOf("--");
+    if (sep <= 0) continue;
+    const key = file.name.slice(0, sep);
+    if (!map[key]) {
+      map[key] = db.storage.from("venue-media").getPublicUrl(`${folder}/${file.name}`).data.publicUrl;
+    }
+  }
+  return map;
+}
+
 /**
- * One real photo per category and per town, taken from published listings (featured ones first).
- * Used for the image-led tiles on the homepage; tiles without a photo fall back to designed artwork.
+ * Cover photos for the homepage hero, categories, and towns.
+ * Admin-uploaded covers in Storage take priority; any slot without a custom cover falls back
+ * to a published listing's featured photo (or designed SVG artwork in the UI).
  */
-export async function getCovers(): Promise<{ categories: Record<string, string>; locations: Record<string, string> }> {
-  const { data } = await createPublicClient()
-    .from("venues")
-    .select("featured_image, category:categories(slug), location:locations(slug)")
-    .not("featured_image", "is", null)
-    .order("featured", { ascending: false })
-    .order("published_at", { ascending: false })
-    .limit(200);
-  const categories: Record<string, string> = {};
-  const locations: Record<string, string> = {};
+export async function getCovers(): Promise<SiteCovers> {
+  const [heroFiles, categoryFiles, locationFiles, { data }] = await Promise.all([
+    listCoverFolder("covers"),
+    listCoverFolder("covers/categories"),
+    listCoverFolder("covers/locations"),
+    createPublicClient()
+      .from("venues")
+      .select("featured_image, category:categories(slug), location:locations(slug)")
+      .not("featured_image", "is", null)
+      .order("featured", { ascending: false })
+      .order("published_at", { ascending: false })
+      .limit(200),
+  ]);
+
+  const categories: Record<string, string> = { ...categoryFiles };
+  const locations: Record<string, string> = { ...locationFiles };
+  const overrideCategories: Record<string, boolean> = {};
+  const overrideLocations: Record<string, boolean> = {};
+  Object.keys(categoryFiles).forEach((k) => { overrideCategories[k] = true; });
+  Object.keys(locationFiles).forEach((k) => { overrideLocations[k] = true; });
+
   (data ?? []).forEach((v) => {
     const c = v.category as unknown as { slug: string } | null;
     const l = v.location as unknown as { slug: string } | null;
     if (v.featured_image && c && !categories[c.slug]) categories[c.slug] = v.featured_image;
     if (v.featured_image && l && !locations[l.slug]) locations[l.slug] = v.featured_image;
   });
-  return { categories, locations };
+
+  return {
+    hero: heroFiles.hero ?? null,
+    categories,
+    locations,
+    overrides: {
+      hero: !!heroFiles.hero,
+      categories: overrideCategories,
+      locations: overrideLocations,
+    },
+  };
 }

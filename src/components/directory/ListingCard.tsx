@@ -2,14 +2,41 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, MapPin, Play, Share2, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { Bookmark, Check, MapPin, Play, Share2, Sparkles } from "lucide-react";
 import type { Venue } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
+import { useBookmarks } from "@/lib/bookmarks";
 import { PlaceholderArt } from "@/components/ui/PlaceholderArt";
 
 export function ListingCard({ venue, priority = false }: { venue: Venue; priority?: boolean }) {
   const price = formatPrice(venue.price_from, venue.price_to);
   const isVrReady = venue.tour_available;
+  const { isSaved, toggle } = useBookmarks();
+  const [copied, setCopied] = useState(false);
+  const saved = isSaved(venue.id);
+
+  async function handleShare(e: React.MouseEvent) {
+    e.preventDefault();
+    const url = typeof window !== "undefined" ? `${window.location.origin}/places/${venue.slug}` : `/places/${venue.slug}`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: venue.name, url });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        // Ignore clipboard errors in restricted contexts
+      }
+    }
+  }
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]">
@@ -94,27 +121,33 @@ export function ListingCard({ venue, priority = false }: { venue: Venue; priorit
 
           <button
             type="button"
-            aria-label="Bookmark this place"
+            aria-label={saved ? "Remove bookmark" : "Bookmark this place"}
+            aria-pressed={saved}
             onClick={(e) => {
               e.preventDefault();
+              toggle(venue.id);
             }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#E5E7EB] text-[#6B7280] transition-all duration-100 hover:bg-[#F3F4F6] hover:text-[#28282B] active:scale-[0.97]"
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border transition-all duration-100 active:scale-[0.97] ${
+              saved
+                ? "border-[#1DB954]/40 bg-[#1DB954]/10 text-[#1DB954]"
+                : "border-[#E5E7EB] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#28282B]"
+            }`}
           >
-            <Bookmark size={15} />
+            <Bookmark size={15} className={saved ? "fill-[#1DB954]" : undefined} />
           </button>
 
           <button
             type="button"
-            aria-label="Share place"
-            onClick={(e) => {
-              e.preventDefault();
-              if (navigator?.share) {
-                navigator.share({ title: venue.name, url: `/places/${venue.slug}` }).catch(() => {});
-              }
-            }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#E5E7EB] text-[#6B7280] transition-all duration-100 hover:bg-[#F3F4F6] hover:text-[#28282B] active:scale-[0.97]"
+            aria-label={copied ? "Link copied" : "Share place"}
+            title={copied ? "Link copied" : "Share place"}
+            onClick={handleShare}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border transition-all duration-100 active:scale-[0.97] ${
+              copied
+                ? "border-[#1DB954]/40 bg-[#1DB954]/10 text-[#1DB954]"
+                : "border-[#E5E7EB] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#28282B]"
+            }`}
           >
-            <Share2 size={15} />
+            {copied ? <Check size={15} /> : <Share2 size={15} />}
           </button>
         </div>
       </div>

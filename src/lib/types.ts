@@ -66,6 +66,8 @@ export type DirectoryFilters = {
   category?: string;
   town?: string;
   tour?: boolean;
+  saved?: boolean;
+  view?: "grid" | "map";
   guests?: number;
   amenities?: string[];
   sort?: "featured" | "recent" | "alphabetical";

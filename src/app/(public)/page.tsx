@@ -30,7 +30,7 @@ export default async function HomePage() {
     getCovers(),
   ]);
 
-  const heroImage = featured.find((v) => v.featured_image)?.featured_image ?? null;
+  const heroImage = covers.hero ?? featured.find((v) => v.featured_image)?.featured_image ?? null;
   const tourPreview = tourVenues.venues[0] ?? null;
 
   return (

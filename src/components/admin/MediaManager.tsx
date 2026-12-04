@@ -8,26 +8,13 @@ import type { AdminFormState } from "@/lib/actions/venues";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { VenueMedia } from "@/lib/types";
 
-const MAX_EDGE = 2000; // pixels on the longest side
-const QUALITY = 0.82;
-
-/** Resize and convert to WebP in the browser so uploads are small even on slow connections. */
-async function toWebp(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const w = Math.round(bitmap.width * scale);
-  const h = Math.round(bitmap.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Your browser could not process this image.");
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/webp", QUALITY));
-  if (!blob) throw new Error("Could not convert the image.");
-  return blob;
-}
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const EXT_BY_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+};
 
 export function MediaManager({ venueId, venueName, media }: { venueId: string; venueName: string; media: VenueMedia[] }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -48,10 +35,11 @@ export function MediaManager({ venueId, venueName, media }: { venueId: string; v
     for (const file of Array.from(files)) {
       setStatus(`Uploading ${done + 1} of ${files.length}…`);
       try {
-        if (!file.type.startsWith("image/")) throw new Error("not an image");
-        const blob = await toWebp(file);
-        const path = `venues/${venueId}/${crypto.randomUUID()}.webp`;
-        const { error } = await supabase.storage.from("venue-media").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
+        const ext = EXT_BY_MIME[file.type];
+        if (!ext) throw new Error("use JPG, PNG, WebP, or AVIF");
+        if (file.size > MAX_FILE_BYTES) throw new Error("must be 5 MB or smaller");
+        const path = `venues/${venueId}/${crypto.randomUUID()}.${ext}`;
+        const { error } = await supabase.storage.from("venue-media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
         if (error) throw new Error(error.message);
         const url = supabase.storage.from("venue-media").getPublicUrl(path).data.publicUrl;
         const res = await addImage(venueId, url, venueName);
@@ -76,13 +64,13 @@ export function MediaManager({ venueId, venueName, media }: { venueId: string; v
           ref={fileRef}
           id="photos"
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/avif"
           multiple
           disabled={busy}
           onChange={(e) => onFiles(e.target.files)}
           className="mt-2 block w-full text-sm file:mr-4 file:rounded-sm file:border-0 file:bg-forest file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white"
         />
-        <p className="mt-2 text-xs text-muted">Photos are resized and converted to a small WebP file before upload, so large phone photos are fine. The first photo becomes the featured image.</p>
+        <p className="mt-2 text-xs text-muted">Photos are uploaded at original quality (JPG, PNG, WebP, or AVIF up to 5 MB). The first photo becomes the featured image.</p>
         {status && <p role="status" className="mt-2 text-sm text-forest">{status}</p>}
       </div>
 
